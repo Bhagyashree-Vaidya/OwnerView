@@ -75,3 +75,35 @@
 .wl-pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .wl-pick.is-picked .stat-card { outline: 2px solid var(--primary); outline-offset: -2px; }
 .wl-pick:hover .stat-card { border-color: var(--primary); }
+
+
+/* "TRY" beats like a heartbeat to catch the eye */
+.wl-beat { display: inline-block; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary); transform-origin: center; animation: wl-beat 1.6s ease-in-out infinite; }
+@keyframes wl-beat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.22); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.14); }
+  70% { transform: scale(1); }
+}
+
+/* Overlay on the demo until the visitor clicks it */
+.wl-demo { position: relative; min-width: 0; }
+.wl-overlay { all: unset; box-sizing: border-box; position: absolute; inset: -8px; z-index: 3; display: grid; place-items: center; cursor: pointer; border-radius: var(--radius-md); background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.wl-overlay:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.wl-overlay-pill { display: inline-flex; align-items: center; gap: 12px; padding: 12px 24px; border-radius: 999px; background: var(--primary); color: #fff; font-weight: 700; font-size: 1rem; box-shadow: var(--shadow-md); animation: wl-pulse 2s ease-in-out infinite; }
+.wl-overlay:hover .wl-overlay-pill { background: var(--primary-dark); }
+.wl-hand { color: var(--text-primary); animation: wl-tap 1.4s ease-in-out infinite; transform-origin: 50% 80%; }
+@keyframes wl-tap {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  45% { transform: translate(-3px, -6px) scale(1); }
+  60% { transform: translate(-3px, -6px) scale(0.9); }
+}
+@keyframes wl-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-beat, .wl-overlay-pill, .wl-hand { animation: none; }
+}

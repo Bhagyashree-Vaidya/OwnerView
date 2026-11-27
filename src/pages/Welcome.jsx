@@ -39,7 +39,7 @@ const goTo = (id) => (e) => {
   el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
 };
 
-const sections = [['screens', 'See the screens'], ['how-it-works', 'How it works'], ['pricing', 'Pricing'], ['faq', 'Questions']];
+const sections = [['screens', 'Try it yourself'], ['how-it-works', 'How it works'], ['pricing', 'Pricing'], ['faq', 'Questions']];
 
 const Head = ({ title, children }) => (
   <div className="wl-head">
@@ -107,7 +107,7 @@ const Welcome = () => (
       </section>
 
       <section id="screens" className="wl-section">
-        <Head title="See the three screens before you sign up">You, the bench and your customer each get one view of the same order.</Head>
+        <Head title={<><span className="wl-beat">TRY</span> it yourself</>}>You, the bench and your customer each get one view of the same order. Click around. Nothing here is saved or sent.</Head>
         <ThreeViews />
       </section>
 

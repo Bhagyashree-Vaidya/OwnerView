@@ -167,6 +167,21 @@ export const ThreeViews = () => {
   const [focus, setFocus] = useState(null);
   const [picked, setPicked] = useState([]);
   const [openId, setOpenId] = useState(null);
+  const [started, setStarted] = useState(false);
+
+  // Before the visitor touches anything, the queue plays itself: each status card is "clicked"
+  // in turn and those orders jump to the top. It stops the moment they click the overlay.
+  useEffect(() => {
+    if (started || tab !== 'owner') return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const steps = ['Pending', 'Awaiting Approval', 'In Progress', 'Overdue'];
+    let i = 0;
+    setFocus(steps[i++]);
+    const timer = setInterval(() => { setFocus(steps[i % steps.length]); i += 1; }, 1700);
+    return () => clearInterval(timer);
+  }, [started, tab]);
+
+  const begin = () => { setStarted(true); setFocus(null); setPicked([]); };
 
   const patch = (id, changes) => setOrders(list => list.map(o => (o.id === id ? { ...o, ...changes } : o)));
   const approve = (id) => patch(id, { status: 'In Progress', proof: 'Approved', changeRequest: '' });
@@ -190,7 +205,8 @@ export const ThreeViews = () => {
             {t[3].map(x => <li key={x} style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{x}</li>)}
           </ul>
         </div>
-        <div className="wl-stack">
+        <div className="wl-demo">
+        <div className="wl-stack" inert={!started}>
           <div className={tab === 'owner' ? '' : 'is-off'} aria-hidden={tab !== 'owner'} inert={tab !== 'owner'}>
             <QueuePreview orders={orders} focus={focus} setFocus={setFocus} onOpen={setOpenId} picked={picked} setPicked={setPicked} onReset={reset} />
           </div>
@@ -207,6 +223,17 @@ export const ThreeViews = () => {
               />
             </div>
           </div>
+        </div>
+        {!started && (
+          <button type="button" className="wl-overlay" onClick={begin} aria-label="Try it yourself: start the interactive demo">
+            <span className="wl-overlay-pill">
+              <svg className="wl-hand" width="28" height="28" viewBox="0 0 24 24" fill="#fff" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+                <path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l.2-.9a1.5 1.5 0 0 1 3 .4l.1.8.3-.5a1.4 1.4 0 0 1 2.5 1l-.1 1.6a1.5 1.5 0 0 1 1.3 1.5V15c0 3.5-2.2 6-5.8 6h-1.3c-2.1 0-3.4-.8-4.6-2.4L5 15.6a1.5 1.5 0 0 1 2.3-1.8L9 15.4z" />
+              </svg>
+              Try it yourself
+            </span>
+          </button>
+        )}
         </div>
       </div>
       <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>These are the real screens with sample data. Nothing here is saved or sent.</p>
