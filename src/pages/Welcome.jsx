@@ -23,7 +23,8 @@ const Welcome = () => (
     </header>
 
     <main style={{ maxWidth: 1000, margin: '0 auto', padding: '2.5rem 1.25rem 4rem' }}>
-      <section style={{ marginBottom: '3rem' }}>
+      <section style={{ marginBottom: '3rem', display: 'flex', gap: '2rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        <div style={{ flex: '1 1 340px' }}>
         <h1 style={{ fontSize: '2rem', maxWidth: 640, lineHeight: 1.2 }}>Sounds like you spend the evening answering "where is my order?"</h1>
         <p style={{ color: 'var(--text-secondary)', margin: '0.9rem 0 1.25rem', maxWidth: 560 }}>
           OwnerView is for small Shopify sellers who make personalised orders. Each order gets a status, a queue for you and a page for your customer. You don't need to hire someone to do it.
@@ -31,6 +32,10 @@ const Welcome = () => (
         <a className="btn btn-primary" href="#/status/ORD-089">See what your customer sees</a>
         <a className="btn btn-outline" style={{ marginLeft: '0.5rem' }} href="#/run-sheet">See a run sheet</a>
         <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.75rem' }}>These open sample orders. Nothing is sent to anyone.</p>
+        </div>
+        <div className="card" style={{ flex: '1 1 340px', overflow: 'hidden', background: '#fff' }}>
+          <img src={`${import.meta.env.BASE_URL}illustrations/hero.jpg`} alt="A shop owner at a laptop while a colleague points at order cards, a checklist, an engraved board and a tote bag" style={{ display: 'block', width: '100%', height: 'auto' }} />
+        </div>
       </section>
 
       <section style={{ marginBottom: '3rem' }}>
