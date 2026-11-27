@@ -15,6 +15,7 @@ const OrderDetailModal = ({ order, onClose, onApproveProof, onStatusChange, onCo
     ['Ordered', order.date],
     ['Due', order.due || '—'],
     ['Proof', order.proof || '—'],
+    ...(order.changeRequest ? [['Customer asked', order.changeRequest]] : []),
   ];
 
   return (
@@ -48,6 +49,7 @@ const OrderDetailModal = ({ order, onClose, onApproveProof, onStatusChange, onCo
             {order.status === 'In Progress' && (
               <button className="btn btn-primary btn-sm" onClick={() => onStatusChange(order, 'Completed')}>Mark completed</button>
             )}
+            <a className="btn btn-outline btn-sm" href={`#/run-sheet?ids=${order.id}`}>Print run sheet</a>
             <button className="btn btn-outline btn-sm" onClick={() => onCopyLink(order)}>Copy customer link</button>
             <button className="btn btn-outline btn-sm" onClick={onClose}>Close</button>
           </div>

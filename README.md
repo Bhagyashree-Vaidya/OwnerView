@@ -89,6 +89,18 @@ That is it. Your orders will start showing up on the Orders page automatically. 
 
 ---
 
+## Customizable orders
+
+- **Orders** shows what the customer typed (text, font, colour), a due date and an Awaiting Approval status. Open an order with View to approve a proof, move it on, copy the customer link or print a run sheet.
+- **Customer page** (`#/status/ORD-089`): the shopper sees each step, and approves a proof or asks for changes.
+- **Run sheet** (`#/run-sheet`): printable list of what is in production, with a QR code per piece.
+- **Bench page** (`#/bench/ORD-088`): opened by scanning a QR code. Moves the order on one step, with a minute to undo.
+- **Product page** (`#/welcome`): public page explaining the app, using sample data only.
+
+Changes are stored in the browser for now. See `docs/PARKED.md` for the steps that connect real services.
+
+---
+
 ## Tech Stack
 
 - React 18 and Vite 5

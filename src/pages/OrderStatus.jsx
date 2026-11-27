@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { mockOrders } from '../mockData';
+import { getOrder, updateOrder } from '../orderStore';
 import { ToastContainer, useToast } from '../components/Toast';
 
 // Customer-facing page: opened from a link in the order email.
@@ -33,7 +33,7 @@ const label = {
 
 const OrderStatus = () => {
   const { orderId } = useParams();
-  const [order, setOrder] = useState(() => mockOrders.find(o => o.id === orderId));
+  const [order, setOrder] = useState(() => getOrder(orderId));
   const [changeMode, setChangeMode] = useState(false);
   const [note, setNote] = useState('');
   const { toasts, addToast, removeToast } = useToast();
@@ -54,10 +54,11 @@ const OrderStatus = () => {
   const cancelled = order.status === 'Cancelled';
 
   const approve = () => {
-    setOrder({ ...order, status: 'In Progress', proof: 'Approved' });
+    setOrder(updateOrder(order.id, { status: 'In Progress', proof: 'Approved' }));
     addToast('Thanks. Your proof is approved and we are making it now.', 'success');
   };
   const sendChanges = () => {
+    setOrder(updateOrder(order.id, { status: 'Pending', proof: 'Changes requested', changeRequest: note.trim() }));
     setChangeMode(false);
     setNote('');
     addToast('Sent. We will update your proof and let you know.', 'success');

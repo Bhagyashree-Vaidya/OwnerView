@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Sidebar from './Sidebar';
 import TopBar from '../components/TopBar';
 import StatCard from '../components/StatCard';
@@ -7,6 +7,7 @@ import UploadModal from '../components/UploadModal';
 import OrderDetailModal from '../components/OrderDetailModal';
 import { ToastContainer, useToast } from '../components/Toast';
 import { mockOrders } from '../mockData';
+import { listOrders, updateOrder as saveOrder, onOrdersChange } from '../orderStore';
 import '../components/StatCard.css';
 
 // =============================================================
@@ -52,14 +53,16 @@ const Orders = () => {
   const [modalOpen, setModalOpen]     = useState(false);
   const [search, setSearch]           = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [orders, setOrders]           = useState(mockOrders);
+  const [orders, setOrders]           = useState(listOrders);
   const [shopifyLoading, setShopifyLoading] = useState(false);
   const [shopifyConnected, setShopifyConnected] = useState(false);
   const [selected, setSelected] = useState(null);
+  const shopifyConnectedRef = useRef(false);
   const { toasts, addToast, removeToast } = useToast();
 
   const updateOrder = (order, changes, message) => {
-    setOrders(prev => prev.map(o => o.id === order.id ? { ...o, ...changes } : o));
+    saveOrder(order.id, changes);
+    setOrders(listOrders());
     setSelected(null);
     addToast(message, 'success');
   };
@@ -70,7 +73,7 @@ const Orders = () => {
   const loadOrders = () => {
     const config = JSON.parse(localStorage.getItem('shopify_config') || '{}');
     if (!config.store || !config.token) {
-      setOrders(mockOrders);
+      setOrders(listOrders());
       setShopifyConnected(false);
       return;
     }
@@ -103,10 +106,11 @@ const Orders = () => {
         }));
         setOrders(mapped.length ? mapped : mockOrders);
         setShopifyConnected(true);
+        shopifyConnectedRef.current = true;
       })
       .catch(() => {
         // CORS in local dev or bad token -- fall back to mock
-        setOrders(mockOrders);
+        setOrders(listOrders());
         setShopifyConnected(false);
       })
       .finally(() => setShopifyLoading(false));
@@ -116,7 +120,8 @@ const Orders = () => {
     loadOrders();
     // Re-load whenever the owner saves new credentials in Settings
     window.addEventListener('shopify_config_updated', loadOrders);
-    return () => window.removeEventListener('shopify_config_updated', loadOrders);
+    const off = onOrdersChange(() => { if (!shopifyConnectedRef.current) setOrders(listOrders()); });
+    return () => { window.removeEventListener('shopify_config_updated', loadOrders); off(); };
   }, []);
 
   const shopifyConfig = JSON.parse(localStorage.getItem('shopify_config') || '{}');
@@ -182,6 +187,7 @@ const Orders = () => {
                 <span className="table-title">All Orders</span>
                 <span className="table-count">{filtered.length}</span>
               </div>
+              <a className="btn btn-outline btn-sm" href="#/run-sheet">Print run sheet</a>
             </div>
             <div style={{ padding: '1rem 1.5rem 0' }}>
               <SearchFilterBar

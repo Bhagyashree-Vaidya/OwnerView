@@ -1,0 +1,75 @@
+import React from 'react';
+
+// Public product page. Built only from the app's existing classes and colours.
+// All screens shown are sample data. No pricing or testimonials until they are real.
+
+const jobs = [
+  ['Order clerk', 'The queue', 'Every open order with what the customer typed, the due date and what is stuck.'],
+  ['Customer service', 'The status page', 'Customers open a link and see where their order is. No more "where is it?" emails.'],
+  ['Proofreader', 'Proof approval', 'Nothing is made until the customer approves the spelling.'],
+  ['Shift lead', 'Run sheets and QR scans', 'Print the work for the bench. Scan a code to move an order on, undo for a minute.'],
+];
+
+const Welcome = () => (
+  <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
+    <header style={{ background: 'var(--surface)', borderBottom: '1px solid var(--border)' }}>
+      <div style={{ maxWidth: 1000, margin: '0 auto', padding: '0.9rem 1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <div className="sidebar-brand-icon" style={{ width: 34, height: 34, fontSize: '0.8rem' }}>OV</div>
+          <strong>OwnerView</strong>
+        </div>
+        <a className="btn btn-primary btn-sm" href="#/">Sign in</a>
+      </div>
+    </header>
+
+    <main style={{ maxWidth: 1000, margin: '0 auto', padding: '2.5rem 1.25rem 4rem' }}>
+      <section style={{ marginBottom: '3rem' }}>
+        <h1 style={{ fontSize: '2rem', maxWidth: 640, lineHeight: 1.2 }}>Sounds like you spend the evening answering "where is my order?"</h1>
+        <p style={{ color: 'var(--text-secondary)', margin: '0.9rem 0 1.25rem', maxWidth: 560 }}>
+          OwnerView is for small Shopify sellers who make personalised orders. Each order gets a status, a queue for you and a page for your customer. You don't need to hire someone to do it.
+        </p>
+        <a className="btn btn-primary" href="#/status/ORD-089">See what your customer sees</a>
+        <a className="btn btn-outline" style={{ marginLeft: '0.5rem' }} href="#/run-sheet">See a run sheet</a>
+        <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.75rem' }}>These open sample orders. Nothing is sent to anyone.</p>
+      </section>
+
+      <section style={{ marginBottom: '3rem' }}>
+        <h2 style={{ fontSize: '1.3rem', marginBottom: '0.35rem' }}>The staff you don't have to hire</h2>
+        <p style={{ color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>Each part of the app does a job someone used to do.</p>
+        <div className="stats-grid">
+          {jobs.map(([who, what, text]) => (
+            <div key={what} className="card card-padded">
+              <span className="badge badge-purple">Replaces {who.toLowerCase()}</span>
+              <h3 style={{ fontSize: '1rem', margin: '0.75rem 0 0.35rem' }}>{what}</h3>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>{text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section style={{ marginBottom: '3rem' }}>
+        <h2 style={{ fontSize: '1.3rem', marginBottom: '1rem' }}>Does this sound like your week?</h2>
+        <div className="stats-grid">
+          {[['"Where\'s my order?"', 'The same email, several times a week.'], ['The wrong name, engraved', 'You find the typo after it is made.'], ['Due dates in your head', 'Work waits for a reply nobody noticed.']].map(([t, d]) => (
+            <div key={t} className="card card-padded"><h3 style={{ fontSize: '1rem' }}>{t}</h3><p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginTop: '0.35rem' }}>{d}</p></div>
+          ))}
+        </div>
+      </section>
+
+      <section style={{ marginBottom: '3rem' }}>
+        <h2 style={{ fontSize: '1.3rem', marginBottom: '0.35rem' }}>Deliberately not included</h2>
+        <p style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>Order status, the queue and proofs. If you need more than that, this isn't your tool yet.</p>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          {['Inventory', 'Quotes and invoices', 'POS', 'SMS', 'Multiple stores'].map(x => <span key={x} className="badge badge-gray">No {x.toLowerCase()}</span>)}
+        </div>
+      </section>
+
+      <section className="card card-padded" style={{ textAlign: 'center' }}>
+        <h2 style={{ fontSize: '1.2rem' }}>Would it be crazy to see your own orders in the queue before you decide?</h2>
+        <a className="btn btn-primary" style={{ marginTop: '1rem' }} href="#/orders">Open the demo</a>
+      </section>
+    </main>
+  </div>
+);
+
+export default Welcome;
