@@ -36,7 +36,8 @@ const Row = ({ order }) => {
 const RunSheet = () => {
   const [params] = useSearchParams();
   const ids = params.get('ids')?.split(',').filter(Boolean);
-  const all = listOrders();
+  const [all, setAll] = useState([]);
+  useEffect(() => { listOrders().then(setAll).catch(() => {}); }, []);
   const orders = (ids ? all.filter(o => ids.includes(o.id)) : all.filter(o => o.status === 'In Progress'))
     .sort((a, b) => (a.personalisation?.font || '').localeCompare(b.personalisation?.font || ''));
   const fonts = orders.reduce((m, o) => { const f = o.personalisation?.font || 'No font'; m[f] = (m[f] || 0) + 1; return m; }, {});

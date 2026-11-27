@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import './Sidebar.css';
+import { signOut } from '../supabase';
 
 const nav = [
   {
@@ -61,6 +62,7 @@ const Sidebar = () => {
 
   const handleLogout = () => {
     localStorage.removeItem('token');
+    signOut();
     navigate('/');
   };
 

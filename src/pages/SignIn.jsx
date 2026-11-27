@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import './SignIn.css';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { signInWithPassword } from '../supabase';
 
 const SignIn = () => {
   const navigate = useNavigate();
@@ -23,6 +24,20 @@ const SignIn = () => {
       localStorage.setItem('token', 'mock-admin-token');
       setIsLoading(false);
       navigate('/orders');
+      return;
+    }
+
+    // Owner account in Supabase (an email address): orders are then stored in the database.
+    if (formData.email.includes('@')) {
+      try {
+        await signInWithPassword(formData.email, formData.password);
+        localStorage.setItem('token', 'supabase');
+        navigate('/orders');
+      } catch (err) {
+        setError(err.message || 'Login failed. Please check your credentials.');
+      } finally {
+        setIsLoading(false);
+      }
       return;
     }
 

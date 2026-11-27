@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { getOrder, updateOrder } from '../orderStore';
+import React, { useState, useEffect } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { getOrder, updateOrder, getCustomerOrder, customerDecide } from '../orderStore';
 import { ToastContainer, useToast } from '../components/Toast';
 
 // Customer-facing page: opened from a link in the order email.
@@ -33,10 +33,20 @@ const label = {
 
 const OrderStatus = () => {
   const { orderId } = useParams();
-  const [order, setOrder] = useState(() => getOrder(orderId));
+  const [params] = useSearchParams();
+  const token = params.get('t');
+  const [order, setOrder] = useState(null);
+  const [loaded, setLoaded] = useState(false);
   const [changeMode, setChangeMode] = useState(false);
   const [note, setNote] = useState('');
   const { toasts, addToast, removeToast } = useToast();
+
+  const load = () => (token ? getCustomerOrder(orderId, token) : getOrder(orderId))
+    .then(o => { setOrder(o || null); setLoaded(true); })
+    .catch(() => setLoaded(true));
+  useEffect(() => { load(); }, [orderId, token]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!loaded) return <div className="empty-state" style={{ padding: '3rem 1rem' }}>Loading...</div>;
 
   if (!order) {
     return (
@@ -53,15 +63,27 @@ const OrderStatus = () => {
   const p = order.personalisation || {};
   const cancelled = order.status === 'Cancelled';
 
-  const approve = () => {
-    setOrder(updateOrder(order.id, { status: 'In Progress', proof: 'Approved' }));
-    addToast('Thanks. Your proof is approved and we are making it now.', 'success');
+  const decide = async (approve, text) => {
+    try {
+      if (token) { await customerDecide(order.id, token, approve, text); await load(); }
+      else setOrder(await updateOrder(order.id, approve
+        ? { status: 'In Progress', proof: 'Approved' }
+        : { status: 'Pending', proof: 'Changes requested', changeRequest: text }));
+      return true;
+    } catch {
+      addToast('Something went wrong. Please try again, or reply to your confirmation email.', 'error');
+      return false;
+    }
   };
-  const sendChanges = () => {
-    setOrder(updateOrder(order.id, { status: 'Pending', proof: 'Changes requested', changeRequest: note.trim() }));
-    setChangeMode(false);
-    setNote('');
-    addToast('Sent. We will update your proof and let you know.', 'success');
+  const approve = async () => {
+    if (await decide(true)) addToast('Thanks. Your proof is approved and we are making it now.', 'success');
+  };
+  const sendChanges = async () => {
+    if (await decide(false, note.trim())) {
+      setChangeMode(false);
+      setNote('');
+      addToast('Sent. We will update your proof and let you know.', 'success');
+    }
   };
 
   return (

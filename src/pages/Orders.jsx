@@ -53,18 +53,22 @@ const Orders = () => {
   const [modalOpen, setModalOpen]     = useState(false);
   const [search, setSearch]           = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [orders, setOrders]           = useState(listOrders);
+  const [orders, setOrders]           = useState([]);
   const [shopifyLoading, setShopifyLoading] = useState(false);
   const [shopifyConnected, setShopifyConnected] = useState(false);
   const [selected, setSelected] = useState(null);
   const shopifyConnectedRef = useRef(false);
   const { toasts, addToast, removeToast } = useToast();
 
-  const updateOrder = (order, changes, message) => {
-    saveOrder(order.id, changes);
-    setOrders(listOrders());
-    setSelected(null);
-    addToast(message, 'success');
+  const updateOrder = async (order, changes, message) => {
+    try {
+      await saveOrder(order.id, changes);
+      setOrders(await listOrders());
+      setSelected(null);
+      addToast(message, 'success');
+    } catch {
+      addToast('Could not save that change. Check your connection and try again.', 'error');
+    }
   };
 
   // -------------------------------------------------------
@@ -73,7 +77,7 @@ const Orders = () => {
   const loadOrders = () => {
     const config = JSON.parse(localStorage.getItem('shopify_config') || '{}');
     if (!config.store || !config.token) {
-      setOrders(listOrders());
+      listOrders().then(setOrders).catch(() => setOrders(mockOrders));
       setShopifyConnected(false);
       return;
     }
@@ -110,7 +114,7 @@ const Orders = () => {
       })
       .catch(() => {
         // CORS in local dev or bad token -- fall back to mock
-        setOrders(listOrders());
+        listOrders().then(setOrders).catch(() => setOrders(mockOrders));
         setShopifyConnected(false);
       })
       .finally(() => setShopifyLoading(false));
@@ -120,7 +124,7 @@ const Orders = () => {
     loadOrders();
     // Re-load whenever the owner saves new credentials in Settings
     window.addEventListener('shopify_config_updated', loadOrders);
-    const off = onOrdersChange(() => { if (!shopifyConnectedRef.current) setOrders(listOrders()); });
+    const off = onOrdersChange(() => { if (!shopifyConnectedRef.current) listOrders().then(setOrders).catch(() => {}); });
     return () => { window.removeEventListener('shopify_config_updated', loadOrders); off(); };
   }, []);
 
@@ -267,7 +271,7 @@ const Orders = () => {
         onClose={() => setSelected(null)}
         onApproveProof={(o) => updateOrder(o, { status: 'In Progress', proof: 'Approved' }, `Proof approved for ${o.id}. Moved to In Progress.`)}
         onCopyLink={(o) => {
-          const url = `${window.location.origin}${window.location.pathname}#/status/${o.id}`;
+          const url = `${window.location.origin}${window.location.pathname}#/status/${o.id}${o.token ? `?t=${o.token}` : ''}`;
           navigator.clipboard?.writeText(url);
           addToast('Customer link copied.', 'success');
         }}

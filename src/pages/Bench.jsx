@@ -11,27 +11,31 @@ const UNDO_MS = 60000;
 
 const Bench = () => {
   const { orderId } = useParams();
-  const [order, setOrder] = useState(() => getOrder(orderId));
+  const [order, setOrder] = useState(null);
+  const [loaded, setLoaded] = useState(false);
   const [undo, setUndo] = useState(null);
   const timer = useRef();
   const { toasts, addToast, removeToast } = useToast();
   useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => { getOrder(orderId).then(o => { setOrder(o); setLoaded(true); }).catch(() => setLoaded(true)); }, [orderId]);
+
+  if (!loaded) return <div className="empty-state" style={{ padding: '3rem 1rem' }}>Loading...</div>;
 
   if (!order) return <div className="empty-state" style={{ padding: '3rem 1rem' }}>No order found for this code.</div>;
 
   const target = next[order.status];
   const p = order.personalisation || {};
 
-  const move = () => {
+  const move = async () => {
     const before = { status: order.status, proof: order.proof };
-    setOrder(updateOrder(order.id, { status: target }));
+    try { setOrder(await updateOrder(order.id, { status: target })); } catch { addToast('Could not save. Are you signed in?', 'error'); return; }
     setUndo(before);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setUndo(null), UNDO_MS);
     addToast(`${order.id} moved to ${target}.`, 'success');
   };
-  const takeBack = () => {
-    setOrder(updateOrder(order.id, undo));
+  const takeBack = async () => {
+    setOrder(await updateOrder(order.id, undo));
     setUndo(null);
     addToast('Undone.', 'success');
   };
