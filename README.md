@@ -6,7 +6,7 @@ OwnerView is a super admin panel for business owners to manage everything that c
 
 ## How to Log In Locally
 
-Open http://localhost:5173/ and use these credentials:
+Open http://localhost:5173/ for the home page, then go to Sign in (http://localhost:5173/#/login) and use these credentials:
 
 | Field    | Value   |
 |----------|---------|

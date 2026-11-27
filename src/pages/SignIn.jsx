@@ -121,7 +121,7 @@ const SignIn = () => {
             <div className="form-group">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <label className="form-label">Password</label>
-                <a href="#/" className="signin-forgot-link" onClick={(e) => { e.preventDefault(); setError("Password reset is not set up yet. Ask the account owner to reset it."); }}>Forgot password?</a>
+                <a href="#/login" className="signin-forgot-link" onClick={(e) => { e.preventDefault(); setError("Password reset is not set up yet. Ask the account owner to reset it."); }}>Forgot password?</a>
               </div>
               <input
                 type="password"
@@ -158,7 +158,7 @@ const SignIn = () => {
             Protected admin portal · OwnerView © 2026
           </p>
           <p className="signin-footer-note">
-            New here? <a href="#/welcome" style={{ color: 'var(--primary)', fontWeight: 600 }}>See how OwnerView works</a>
+            New here? <a href="#/" style={{ color: 'var(--primary)', fontWeight: 600 }}>See how OwnerView works</a>
           </p>
         </div>
       </div>

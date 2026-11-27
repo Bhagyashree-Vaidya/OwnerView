@@ -113,51 +113,55 @@ export const QueuePreview = ({ orders, focus, setFocus, onOpen, picked, setPicke
   );
 };
 
-const Pieces = [
+const seedPieces = () => [
   ['The Nakamura Family Est. 2019', 'ORD-101 · Priya Nair', 'Font: Serif · Proof: Approved', 'sample-1'],
   ['Cheers to 40', 'ORD-103 · Sofia Rossi', 'Font: Script · Proof: Approved', 'sample-2'],
   ['For Grandad', 'ORD-117 · Jamie Reid', 'Font: Serif · No proof needed', 'sample-3'],
   ['Mr and Mrs Obi', 'ORD-113 · Amara Obi', 'Font: Script · Proof: Approved', 'sample-4'],
   ['Our first Christmas 2026', 'ORD-115 · Elena Petrova', 'Font: Script · Proof: Approved', 'sample-5'],
-];
+].map(([text, who, meta, code]) => ({ text, who, meta, code, done: false }));
 
-const SheetRow = ({ text, who, meta, code }) => {
+const SheetRow = ({ piece, ticked, onTick }) => {
   const [qr, setQr] = useState('');
-  useEffect(() => { QRCode.toDataURL(sampleUrl(code), { margin: 1, width: 120 }).then(setQr); }, [code]);
+  useEffect(() => { QRCode.toDataURL(sampleUrl(piece.code), { margin: 1, width: 120 }).then(setQr); }, [piece.code]);
   return (
-    <div style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '12px 0', borderBottom: '1px dashed var(--border)' }}>
+    <div style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '12px 0', borderBottom: '1px dashed var(--border)', opacity: piece.done ? 0.55 : 1 }}>
       <div style={{ width: 64, height: 64, flex: 'none' }}>{qr && <img src={qr} alt="Sample QR code" width={64} height={64} style={{ display: 'block' }} />}</div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: '1.2rem', fontWeight: 700, lineHeight: 1.2 }}>{text}</div>
-        <div style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>{who} · {meta}</div>
+        <div style={{ fontSize: '1.2rem', fontWeight: 700, lineHeight: 1.2, textDecoration: piece.done ? 'line-through' : 'none' }}>{piece.text}</div>
+        <div style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>{piece.who} · {piece.meta}</div>
+        {piece.done && <div style={{ marginTop: 4 }}><span className="badge badge-green">Done</span></div>}
       </div>
-      <div style={{ width: 20, height: 20, border: '2px solid var(--text-primary)', borderRadius: 4, flex: 'none' }} />
+      <input type="checkbox" aria-label={`Tick ${piece.text} when made`} disabled={piece.done} checked={ticked || piece.done} onChange={(e) => onTick(piece.code, e.target.checked)}
+        style={{ width: 24, height: 24, flex: 'none', accentColor: 'var(--primary)', cursor: piece.done ? 'not-allowed' : 'pointer' }} />
     </div>
   );
 };
 
-export const RunSheetPreview = () => (
+export const RunSheetPreview = ({ pieces, ticked, onTick }) => (
   <div className="card card-padded">
     <strong>Run sheet</strong>
-    <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', margin: '4px 0 8px' }}>5 pieces · Script ×3, Serif ×2 · Sign off ________</p>
-    {Pieces.map(([t, w, m, c]) => <SheetRow key={c} text={t} who={w} meta={m} code={c} />)}
+    <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', margin: '4px 0 8px' }}>{pieces.length} pieces · Tick the ones you have made · Sign off ________</p>
+    {pieces.map((p) => <SheetRow key={p.code} piece={p} ticked={ticked.includes(p.code)} onTick={onTick} />)}
   </div>
 );
 
-export const ScanPreview = () => (
-  <div className="card card-padded" style={{ maxWidth: 300, width: '100%', margin: '0 auto', textAlign: 'center', alignContent: 'center' }}>
-    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>ORD-102 · Marcus Lee</p>
-    <div style={{ fontSize: '1.5rem', fontWeight: 700, margin: '8px 0' }}>M.L.</div>
-    <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>Embroidered Canvas Tote · Block · Navy</p>
-    <div style={{ margin: '16px 0' }}><span className="badge badge-blue">In Progress</span></div>
-    <span className="btn btn-primary" style={{ width: '100%' }}>Mark done</span>
-    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 12 }}>A scan moves the order on. Undo for one minute.</p>
+export const ScanPreview = ({ ticked, remaining, onMarkDone, onUndo, canUndo }) => (
+  <div className="card card-padded" style={{ maxWidth: 300, width: '100%', margin: '0 auto', textAlign: 'center', alignContent: 'center', display: 'grid', gap: 12 }}>
+    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>At the bench</p>
+    <div style={{ fontSize: '1.5rem', fontWeight: 700 }}>{remaining === 0 ? 'All done' : `${ticked} ticked`}</div>
+    <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+      {remaining === 0 ? 'Every piece on the sheet is made.' : ticked ? 'Ready to mark as made.' : 'Tick a piece on the sheet, then mark it done. A scan does the same.'}
+    </p>
+    <button type="button" className="btn btn-primary" style={{ width: '100%' }} disabled={!ticked} onClick={onMarkDone}>{ticked ? `Mark done (${ticked})` : 'Mark done'}</button>
+    {canUndo && <button type="button" className="btn btn-outline btn-sm" onClick={onUndo}>Undo</button>}
+    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>You get a minute to undo a mis-tap.</p>
   </div>
 );
 
 const tabs = [
   ['owner', 'You: the queue', 'What to make, and what is stuck', ['Every open order with what the customer typed and when it is due.', 'Click a status card and those orders jump to the top.', 'Click an order to open it, approve a proof or move it on.']],
-  ['bench', 'At the bench: run sheet and scan', 'Paper to work from, a code to move it', ['One row per piece with the words to make set large and a QR code.', 'Scan a code and the phone offers the next step. No login screen to find.', 'A proof that is not approved is marked "Do not start" on the sheet.']],
+  ['bench', 'At the bench: run sheet and scan', 'Paper to work from, a code to move it', ['One row per piece with the words to make set large and a QR code.', 'Tick a piece when it is made, then click Mark done. A scan on your phone does the same.', 'A proof that is not approved is marked "Do not start" on the sheet.']],
   ['customer', 'Your customer: their order page', 'Where their thing is, without emailing you', ['Approve the proof and watch the order start. Request changes and it halts.', 'Then switch to "You: the queue" to see what the shop sees.', 'No account needed. They open the link you send.']],
 ];
 
@@ -168,6 +172,9 @@ export const ThreeViews = () => {
   const [picked, setPicked] = useState([]);
   const [openId, setOpenId] = useState(null);
   const [started, setStarted] = useState(false);
+  const [pieces, setPieces] = useState(seedPieces);
+  const [ticked, setTicked] = useState([]);
+  const [undoCodes, setUndoCodes] = useState([]);
 
   // Before the visitor touches anything, the queue plays itself: each status card is "clicked"
   // in turn and those orders jump to the top. It stops the moment they click the overlay.
@@ -185,7 +192,10 @@ export const ThreeViews = () => {
 
   const patch = (id, changes) => setOrders(list => list.map(o => (o.id === id ? { ...o, ...changes } : o)));
   const approve = (id) => patch(id, { status: 'In Progress', proof: 'Approved', changeRequest: '' });
-  const reset = () => { setOrders(seed()); setFocus(null); setPicked([]); setOpenId(null); };
+  const reset = () => { setOrders(seed()); setFocus(null); setPicked([]); setOpenId(null); setPieces(seedPieces()); setTicked([]); setUndoCodes([]); };
+  const tick = (code, on) => setTicked(t => (on ? [...t, code] : t.filter(x => x !== code)));
+  const markDone = () => { setPieces(ps => ps.map(p => (ticked.includes(p.code) ? { ...p, done: true } : p))); setUndoCodes(ticked); setTicked([]); };
+  const undo = () => { setPieces(ps => ps.map(p => (undoCodes.includes(p.code) ? { ...p, done: false } : p))); setUndoCodes([]); };
   const open = orders.find(o => o.id === openId);
   const customerOrder = orders.find(o => o.id === 'ORD-101');
   const t = tabs.find(x => x[0] === tab);
@@ -211,7 +221,7 @@ export const ThreeViews = () => {
             <QueuePreview orders={orders} focus={focus} setFocus={setFocus} onOpen={setOpenId} picked={picked} setPicked={setPicked} onReset={reset} />
           </div>
           <div className={tab === 'bench' ? '' : 'is-off'} aria-hidden={tab !== 'bench'} inert={tab !== 'bench'}>
-            <div className="wl-bench"><RunSheetPreview /><ScanPreview /></div>
+            <div className="wl-bench"><RunSheetPreview pieces={pieces} ticked={ticked} onTick={tick} /><ScanPreview ticked={ticked.length} remaining={pieces.filter(p => !p.done).length} onMarkDone={markDone} onUndo={undo} canUndo={undoCodes.length > 0} /></div>
           </div>
           <div className={tab === 'customer' ? '' : 'is-off'} aria-hidden={tab !== 'customer'} inert={tab !== 'customer'}>
             <div style={{ maxWidth: 480, width: '100%', margin: '0 auto' }}>
