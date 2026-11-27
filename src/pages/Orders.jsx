@@ -22,6 +22,9 @@ import '../components/StatCard.css';
 // the owner to connect via Settings.
 // =============================================================
 
+const today = () => new Date().toISOString().slice(0, 10);
+const isOverdue = (o) => !!o.due && o.due < today() && !['Completed', 'Cancelled'].includes(o.status);
+
 const statusBadge = {
   'Pending':     'badge badge-yellow',
   'Awaiting Approval': 'badge badge-purple',
@@ -57,6 +60,7 @@ const Orders = () => {
   const [shopifyLoading, setShopifyLoading] = useState(false);
   const [shopifyConnected, setShopifyConnected] = useState(false);
   const [selected, setSelected] = useState(null);
+  const [picked, setPicked] = useState([]);
   const shopifyConnectedRef = useRef(false);
   const { toasts, addToast, removeToast } = useToast();
 
@@ -135,6 +139,7 @@ const Orders = () => {
     total:      orders.length,
     pending:    orders.filter(o => o.status === 'Pending').length,
     awaiting:   orders.filter(o => o.status === 'Awaiting Approval').length,
+    overdue:    orders.filter(isOverdue).length,
     inProgress: orders.filter(o => o.status === 'In Progress').length,
     completed:  orders.filter(o => o.status === 'Completed').length,
     revenue:    orders.filter(o => o.status === 'Completed').reduce((s, o) => s + o.amount, 0),
@@ -179,6 +184,7 @@ const Orders = () => {
             <StatCard icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>} label="Total Orders" value={stats.total} color="purple" />
             <StatCard icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>} label="Pending" value={stats.pending} color="yellow" />
             <StatCard icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>} label="Awaiting Approval" value={stats.awaiting} color="purple" />
+            <StatCard icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>} label="Overdue" value={stats.overdue} color="red" />
             <StatCard icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>} label="In Progress" value={stats.inProgress} color="blue" />
             <StatCard icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"/></svg>} label="Completed" value={stats.completed} color="green" />
             <StatCard icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>} label="Revenue" value={`$${stats.revenue.toLocaleString()}`} color="green" />
@@ -191,7 +197,9 @@ const Orders = () => {
                 <span className="table-title">All Orders</span>
                 <span className="table-count">{filtered.length}</span>
               </div>
-              <a className="btn btn-outline btn-sm" href="#/run-sheet">Print run sheet</a>
+              <a className="btn btn-outline btn-sm" href={picked.length ? `#/run-sheet?ids=${picked.join(',')}` : '#/run-sheet'}>
+                {picked.length ? `Print run sheet (${picked.length} selected)` : 'Print run sheet'}
+              </a>
             </div>
             <div style={{ padding: '1rem 1.5rem 0' }}>
               <SearchFilterBar
@@ -206,6 +214,11 @@ const Orders = () => {
               <table className="data-table">
                 <thead>
                   <tr>
+                    <th style={{ width: 36 }}>
+                      <input type="checkbox" aria-label="Select all shown orders" style={{ accentColor: 'var(--primary)' }}
+                        checked={filtered.length > 0 && filtered.every(o => picked.includes(o.id))}
+                        onChange={(e) => setPicked(e.target.checked ? filtered.map(o => o.id) : [])} />
+                    </th>
                     <th>Order ID</th>
                     <th>Client</th>
                     <th>Item</th>
@@ -219,10 +232,15 @@ const Orders = () => {
                 </thead>
                 <tbody>
                   {filtered.length === 0 ? (
-                    <tr><td colSpan="9" className="empty-state">No orders match your search.</td></tr>
+                    <tr><td colSpan="10" className="empty-state">No orders match your search.</td></tr>
                   ) : filtered.map(order => (
                     <tr key={order.id}>
-                      <td><span style={{ fontWeight: 600, color: 'var(--primary)' }}>{order.id}</span></td>
+                      <td>
+                        <input type="checkbox" aria-label={`Select ${order.id}`} style={{ accentColor: 'var(--primary)' }}
+                          checked={picked.includes(order.id)}
+                          onChange={(e) => setPicked(e.target.checked ? [...picked, order.id] : picked.filter(x => x !== order.id))} />
+                      </td>
+                      <td><span style={{ fontWeight: 600, color: 'var(--primary)', whiteSpace: 'nowrap' }}>{order.id}</span></td>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                           <div className="avatar-placeholder" style={{ width: 30, height: 30, fontSize: '0.7rem' }}>
@@ -239,7 +257,10 @@ const Orders = () => {
                         </div>
                       </td>
                       <td><span className={statusBadge[order.status]}>{order.status}</span></td>
-                      <td style={{ color: 'var(--text-secondary)' }}>{order.due || order.date}</td>
+                      <td style={{ color: 'var(--text-secondary)' }}>
+                        {order.due || order.date}
+                        {isOverdue(order) && <div><span className="badge badge-red">Overdue</span></div>}
+                      </td>
                       <td><strong>${order.amount}</strong></td>
                       <td>
                         <span style={{ color: order.files > 0 ? 'var(--primary)' : 'var(--text-muted)', fontWeight: 600 }}>

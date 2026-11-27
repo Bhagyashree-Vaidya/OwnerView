@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './SignIn.css';
+import Logo from '../components/Logo';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { signInWithPassword } from '../supabase';
@@ -63,8 +64,7 @@ const SignIn = () => {
       <div className="signin-brand">
         <div className="signin-brand__inner">
           <div className="signin-brand__logo">
-            <div className="signin-brand__logo-icon">OV</div>
-            <span className="signin-brand__logo-name">OwnerView</span>
+            <Logo className="signin-brand__logo-name" markColor="#fff" />
           </div>
           <h1 className="signin-brand__headline">
             Manage your freelance<br />platform with ease

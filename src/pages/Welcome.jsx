@@ -1,4 +1,6 @@
 import React from 'react';
+import Logo from '../components/Logo';
+import { ThreeViews, HowItWorks, Faq } from '../components/ProductDemo';
 
 // Public product page. Built only from the app's existing classes and colours.
 // All screens shown are sample data. No pricing or testimonials until they are real.
@@ -15,8 +17,7 @@ const Welcome = () => (
     <header style={{ background: 'var(--surface)', borderBottom: '1px solid var(--border)' }}>
       <div style={{ maxWidth: 1000, margin: '0 auto', padding: '0.9rem 1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <div className="sidebar-brand-icon" style={{ width: 34, height: 34, fontSize: '0.8rem' }}>OV</div>
-          <strong>OwnerView</strong>
+          <Logo className="sidebar-brand-name" />
         </div>
         <a className="btn btn-primary btn-sm" href="#/">Sign in</a>
       </div>
@@ -79,6 +80,17 @@ const Welcome = () => (
       </section>
 
       <section style={{ marginBottom: '3rem' }}>
+        <h2 style={{ fontSize: '1.3rem', marginBottom: '0.35rem' }}>See the three screens before you sign up</h2>
+        <p style={{ color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>You, the bench and your customer each get one view of the same order.</p>
+        <ThreeViews />
+      </section>
+
+      <section style={{ marginBottom: '3rem' }}>
+        <h2 style={{ fontSize: '1.3rem', marginBottom: '1rem' }}>How it works</h2>
+        <HowItWorks />
+      </section>
+
+      <section style={{ marginBottom: '3rem' }}>
         <h2 style={{ fontSize: '1.3rem', marginBottom: '1rem' }}>Does this sound like your week?</h2>
         <div className="stats-grid">
           {[['"Where\'s my order?"', 'The same email, several times a week.'], ['The wrong name, engraved', 'You find the typo after it is made.'], ['Due dates in your head', 'Work waits for a reply nobody noticed.']].map(([t, d]) => (
@@ -116,6 +128,11 @@ const Welcome = () => (
         <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.75rem' }}>
           The free seats are not forever. Before any price applies to you, you'll hear it from us first, and you can walk away.
         </p>
+      </section>
+
+      <section style={{ marginBottom: '3rem' }}>
+        <h2 style={{ fontSize: '1.3rem', marginBottom: '1rem' }}>Questions owners ask</h2>
+        <Faq />
       </section>
 
       <section className="card card-padded" style={{ textAlign: 'center' }}>

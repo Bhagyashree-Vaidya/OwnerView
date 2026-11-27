@@ -23,6 +23,9 @@ const Row = ({ order }) => {
         <div style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
           {[p.font && `Font: ${p.font}`, p.colour && `Colour: ${p.colour}`, `Proof: ${order.proof}`].filter(Boolean).join(' · ')}
         </div>
+        {!['Approved', 'Not needed'].includes(order.proof) && (
+          <div style={{ marginTop: '0.3rem' }}><span className="badge badge-red">Proof not approved yet. Do not start</span></div>
+        )}
       </div>
       <div style={{ textAlign: 'right', fontSize: '0.85rem' }}>
         <div style={{ color: 'var(--text-muted)' }}>Needed by</div>

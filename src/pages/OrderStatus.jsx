@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { getOrder, updateOrder, getCustomerOrder, customerDecide } from '../orderStore';
 import { ToastContainer, useToast } from '../components/Toast';
+import Logo from '../components/Logo';
 
 // Customer-facing page: opened from a link in the order email.
 // No sidebar, no admin controls. Sample data only for now.
@@ -90,8 +91,7 @@ const OrderStatus = () => {
     <div style={{ minHeight: '100vh', background: 'var(--bg)', padding: '2rem 1rem' }}>
       <div style={{ maxWidth: 560, margin: '0 auto' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.25rem' }}>
-          <div className="sidebar-brand-icon" style={{ width: 34, height: 34, fontSize: '0.8rem' }}>OV</div>
-          <strong>OwnerView</strong>
+          <Logo className="sidebar-brand-name" />
         </div>
 
         <div className="card card-padded" style={{ marginBottom: '1.25rem' }}>
