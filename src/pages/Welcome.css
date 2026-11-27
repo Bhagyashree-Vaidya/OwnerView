@@ -1,0 +1,70 @@
+/* Layout only: spacing, grids and alignment for the public product page.
+   Colours, fonts, shadows and borders all come from the app's existing styles. */
+
+.wl { min-height: 100vh; background: var(--bg); }
+
+.wl-header { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); }
+.wl-nav { display: flex; gap: 24px; }
+.wl-nav a { color: var(--text-secondary); font-size: 0.9rem; font-weight: 500; text-decoration: none; padding: 12px 0; }
+.wl-nav a:hover { color: var(--primary); }
+
+/* Sections stop below the sticky header when a link scrolls to them */
+.wl-section, .wl-faq { scroll-margin-top: 88px; }
+
+.wl-footer { background: var(--surface); border-top: 1px solid var(--border); }
+.wl-footer-inner { max-width: 1120px; margin: 0 auto; padding: 48px 24px 32px; display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 48px; align-items: start; }
+.wl-footer-brand { display: grid; gap: 12px; }
+.wl-footer-brand p { color: var(--text-secondary); font-size: 0.88rem; max-width: 36ch; }
+.wl-footer-col { display: grid; gap: 4px; align-content: start; }
+.wl-footer-col strong { font-size: 0.85rem; margin-bottom: 8px; }
+.wl-footer-col a { color: var(--text-secondary); font-size: 0.88rem; text-decoration: none; padding: 8px 0; }
+.wl-footer-col a:hover { color: var(--primary); }
+.wl-footer-bar { max-width: 1120px; margin: 0 auto; padding: 16px 24px 32px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--text-muted); font-size: 0.8rem; }
+.wl-bar { max-width: 1120px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+
+/* One column of content, sections 64px apart */
+.wl-main { max-width: 1120px; margin: 0 auto; padding: 48px 24px 96px; display: grid; gap: 64px; }
+.wl-section { display: grid; gap: 24px; min-width: 0; }
+.wl-head { display: grid; gap: 8px; }
+.wl-head h2 { font-size: 1.4rem; line-height: 1.25; }
+.wl-measure { max-width: 65ch; color: var(--text-secondary); }
+
+/* Two equal columns, vertically centred; one column on small screens */
+.wl-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; align-items: center; }
+.wl-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Illustrations: transparent PNGs sit directly on the page background.
+   Width and height attributes reserve the space before they load. */
+.wl-img { display: block; width: 100%; height: auto; }
+
+.wl-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.wl-point { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; align-items: start; }
+
+/* Three screens: text column and preview column. All three previews share one
+   grid cell, so the section is always as tall as the tallest and never jumps. */
+.wl-views { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); gap: 48px; align-items: start; }
+.wl-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.wl-stack { display: grid; min-width: 0; }
+.wl-stack > * { grid-area: 1 / 1; min-width: 0; display: grid; }
+.wl-stack > .is-off { visibility: hidden; pointer-events: none; }
+.wl-bench { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+
+.wl-faq { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr); gap: 48px; align-items: start; }
+.wl-faq-list { display: grid; gap: 12px; }
+
+.wl-cta { display: grid; justify-items: center; gap: 24px; text-align: center; padding: 48px 24px; }
+.wl-cta-img { width: min(100%, 420px); }
+
+@media (max-width: 900px) {
+  .wl-main { padding: 32px 16px 64px; gap: 48px; }
+  .wl-bar { padding: 12px 16px; }
+  .wl-nav { display: none; }
+  .wl-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 32px 16px 24px; gap: 32px; }
+  .wl-footer-brand { grid-column: 1 / -1; }
+  .wl-footer-bar { padding: 16px 16px 24px; }
+  .wl-split, .wl-views, .wl-faq, .wl-bench { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .wl-cta { padding: 32px 16px; }
+  /* Small screens: show only the active preview so there is no empty space under shorter ones */
+  .wl-stack > * { grid-area: auto; }
+  .wl-stack > .is-off { display: none; }
+}

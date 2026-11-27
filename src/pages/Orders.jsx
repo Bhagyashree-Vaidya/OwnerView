@@ -176,7 +176,7 @@ const Orders = () => {
               {hasCredentials
                 ? 'Could not reach Shopify (CORS in local dev is normal). Showing demo data. This will work when deployed.'
                 : 'You are viewing demo data. Connect your Shopify store in Settings to see real orders.'}
-              <a href="/settings" style={{ marginLeft: 'auto', fontWeight: 700, textDecoration: 'underline', whiteSpace: 'nowrap' }}>Go to Settings</a>
+              <a href="#/settings" style={{ marginLeft: 'auto', fontWeight: 700, textDecoration: 'underline', whiteSpace: 'nowrap' }}>Go to Settings</a>
             </div>
           )}
           {/* Stats */}

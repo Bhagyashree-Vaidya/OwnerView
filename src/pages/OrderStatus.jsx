@@ -105,14 +105,14 @@ const OrderStatus = () => {
         </div>
 
         <div className="card card-padded" style={{ marginBottom: '1.25rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
             <div>
               <strong>{order.service}</strong>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
                 {p.text}{(p.font || p.colour) && ` · ${[p.font, p.colour].filter(Boolean).join(' · ')}`}
               </div>
             </div>
-            <span className={badge[order.status]}>{label[order.status]}</span>
+            <span className={badge[order.status]} style={{ alignSelf: 'flex-start' }}>{label[order.status]}</span>
           </div>
 
           {!cancelled && (

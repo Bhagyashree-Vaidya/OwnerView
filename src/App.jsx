@@ -10,6 +10,7 @@ import OrderStatus from './pages/OrderStatus';
 import RunSheet from './pages/RunSheet';
 import Bench from './pages/Bench';
 import Welcome from './pages/Welcome';
+import NotFound from './pages/NotFound';
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
       <Route path="/run-sheet" element={<RunSheet />} />
       <Route path="/bench/:orderId" element={<Bench />} />
       <Route path="/welcome" element={<Welcome />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
