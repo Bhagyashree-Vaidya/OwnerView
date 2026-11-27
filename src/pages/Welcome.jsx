@@ -41,6 +41,11 @@ const Welcome = () => (
       <section style={{ marginBottom: '3rem' }}>
         <h2 style={{ fontSize: '1.3rem', marginBottom: '0.35rem' }}>The staff you don't have to hire</h2>
         <p style={{ color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>Each part of the app does a job someone used to do.</p>
+        <div style={{ maxWidth: 520, marginBottom: '1.25rem' }}>
+          <div className="card" style={{ overflow: 'hidden', background: '#fff' }}>
+            <img src={`${import.meta.env.BASE_URL}illustrations/bench.jpg`} alt="A workshop owner scanning the QR code on a printed run sheet at the bench" style={{ display: 'block', width: '100%', height: 'auto' }} />
+          </div>
+        </div>
         <div className="stats-grid">
           {jobs.map(([who, what, text]) => (
             <div key={what} className="card card-padded">
@@ -93,6 +98,11 @@ const Welcome = () => (
       </section>
 
       <section className="card card-padded" style={{ textAlign: 'center' }}>
+        <div style={{ maxWidth: 380, margin: '0 auto 1rem' }}>
+          <div className="card" style={{ overflow: 'hidden', background: '#fff' }}>
+            <img src={`${import.meta.env.BASE_URL}illustrations/customer.jpg`} alt="A customer on a sofa checking their order progress on a phone, with a parcel beside them" style={{ display: 'block', width: '100%', height: 'auto' }} />
+          </div>
+        </div>
         <h2 style={{ fontSize: '1.2rem' }}>Would it be crazy to see your own orders in the queue before you decide?</h2>
         <a className="btn btn-primary" style={{ marginTop: '1rem' }} href="#/orders">Open the demo</a>
       </section>
