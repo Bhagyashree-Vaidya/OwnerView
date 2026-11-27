@@ -68,19 +68,19 @@ const Reviews = () => {
           <div className="stats-grid">
             <StatCard
               icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>}
-              label="Avg Rating" value={`${stats.avg} ★`} trend={4} color="yellow"
+              label="Avg Rating" value={`${stats.avg} ★`} color="yellow"
             />
             <StatCard
               icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>}
-              label="Total Reviews" value={stats.total} trend={10} color="purple"
+              label="Total Reviews" value={stats.total} color="purple"
             />
             <StatCard
               icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"/></svg>}
-              label="Published" value={stats.published} trend={7} color="green"
+              label="Published" value={stats.published} color="green"
             />
             <StatCard
               icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>}
-              label="Flagged" value={stats.flagged} trend={-1} color="red"
+              label="Flagged" value={stats.flagged} color="red"
             />
           </div>
 

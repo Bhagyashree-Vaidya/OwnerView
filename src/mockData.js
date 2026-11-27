@@ -6,19 +6,21 @@
 // ----------------------------
 // ORDERS
 // ----------------------------
+const d = (offset) => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
+
 export const mockOrders = [
-  { id: 'ORD-089', client: 'Olivia Turner',  service: 'Logo Design',        status: 'Pending',     date: '2026-07-04', amount: 120, files: 0 },
-  { id: 'ORD-088', client: 'James Wright',   service: 'Video Editing',       status: 'In Progress', date: '2026-07-03', amount: 350, files: 2 },
-  { id: 'ORD-087', client: 'Sophia Chen',    service: 'Content Writing',     status: 'Completed',   date: '2026-07-02', amount: 80,  files: 3 },
-  { id: 'ORD-086', client: 'Liam Parker',    service: 'PDF Conversion',      status: 'Completed',   date: '2026-07-01', amount: 45,  files: 1 },
-  { id: 'ORD-085', client: 'Ava Johnson',    service: 'UI/UX Design',        status: 'Cancelled',   date: '2026-06-30', amount: 250, files: 0 },
-  { id: 'ORD-084', client: 'Noah Williams',  service: 'Branding Package',    status: 'Completed',   date: '2026-06-29', amount: 500, files: 5 },
-  { id: 'ORD-083', client: 'Emma Brown',     service: 'Social Media Kit',    status: 'In Progress', date: '2026-06-28', amount: 175, files: 1 },
-  { id: 'ORD-082', client: 'Mason Davis',    service: 'Excel to PDF',        status: 'Completed',   date: '2026-06-27', amount: 30,  files: 2 },
-  { id: 'ORD-081', client: 'Isabella Miller','service': 'Presentation Design',status: 'Pending',    date: '2026-06-26', amount: 200, files: 0 },
-  { id: 'ORD-080', client: 'Ethan Wilson',   service: 'Content Writing',     status: 'Completed',   date: '2026-06-25', amount: 95,  files: 4 },
-  { id: 'ORD-079', client: 'Harper Moore',   service: 'Logo Design',        status: 'In Progress', date: '2026-06-24', amount: 140, files: 1 },
-  { id: 'ORD-078', client: 'Aiden Taylor',   service: 'PDF Conversion',      status: 'Cancelled',   date: '2026-06-23', amount: 55,  files: 0 },
+  { id: 'ORD-089', client: 'Olivia Turner',   service: 'Engraved Oak Cutting Board', status: 'Awaiting Approval', date: d(-2), due: d(6), amount: 120, files: 1, personalisation: { text: 'The Turner Family Est. 2019', font: 'Serif' },        proof: 'Sent' },
+  { id: 'ORD-088', client: 'James Wright',    service: 'Embroidered Canvas Tote',    status: 'In Progress',       date: d(-3), due: d(-2), amount: 35,  files: 2, personalisation: { text: 'J.W.', font: 'Block', colour: 'Navy' },               proof: 'Approved' },
+  { id: 'ORD-087', client: 'Sophia Chen',     service: 'Whisky Glass Set',           status: 'Completed',         date: d(-4), due: d(-3), amount: 80,  files: 3, personalisation: { text: 'Cheers to 40', font: 'Script' },                  proof: 'Approved' },
+  { id: 'ORD-086', client: 'Liam Parker',     service: 'Leather Journal',            status: 'Completed',         date: d(-5), due: d(-3), amount: 45,  files: 1, personalisation: { text: 'L.P.', font: 'Serif', colour: 'Blind foil' },       proof: 'Not needed' },
+  { id: 'ORD-085', client: 'Ava Johnson',     service: 'Engraved Pen',               status: 'Cancelled',         date: d(-6), due: d(-5), amount: 25,  files: 0, personalisation: { text: 'Ava', font: 'Script' },                           proof: 'Not needed' },
+  { id: 'ORD-084', client: 'Noah Williams',   service: 'Custom Neon Sign',           status: 'Completed',         date: d(-7), due: d(-3), amount: 500, files: 5, personalisation: { text: 'Noah\'s Garage', font: 'Neon', colour: 'Red' },     proof: 'Approved' },
+  { id: 'ORD-083', client: 'Emma Brown',      service: 'Printed Photo Mug',          status: 'In Progress',       date: d(-8), due: d(1), amount: 18,  files: 1, personalisation: { text: 'Best Mum Ever', font: 'Rounded' },                proof: 'Approved' },
+  { id: 'ORD-082', client: 'Mason Davis',     service: 'Engraved Keyring',           status: 'Completed',         date: d(-9), due: d(-3), amount: 30,  files: 2, personalisation: { text: 'Dad', font: 'Serif' },                            proof: 'Not needed' },
+  { id: 'ORD-081', client: 'Isabella Miller', service: 'Embroidered Hoodie',         status: 'Awaiting Approval', date: d(-10), due: d(6), amount: 200, files: 1, personalisation: { text: 'Isabella M.', font: 'Script', colour: 'White' }, proof: 'Sent' },
+  { id: 'ORD-080', client: 'Ethan Wilson',    service: 'Engraved Watch Box',         status: 'Completed',         date: d(-11), due: d(-3), amount: 95,  files: 4, personalisation: { text: 'E. Wilson 1985', font: 'Serif' },                 proof: 'Approved' },
+  { id: 'ORD-079', client: 'Harper Moore',    service: 'Monogram Tote',              status: 'In Progress',       date: d(-12), due: d(1), amount: 140, files: 1, personalisation: { text: 'H.M.', font: 'Block', colour: 'Gold' },             proof: 'Approved' },
+  { id: 'ORD-078', client: 'Aiden Taylor',    service: 'Printed Phone Case',         status: 'Pending',           date: d(-13), due: d(11), amount: 55,  files: 0, personalisation: { text: 'Aiden', font: 'Rounded' },                        proof: 'Not sent' },
 ];
 
 // ----------------------------

@@ -1,6 +1,8 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import './Sidebar.css';
+import Logo from '../components/Logo';
+import { signOut } from '../supabase';
 
 const nav = [
   {
@@ -61,6 +63,7 @@ const Sidebar = () => {
 
   const handleLogout = () => {
     localStorage.removeItem('token');
+    signOut();
     navigate('/');
   };
 
@@ -69,8 +72,7 @@ const Sidebar = () => {
       {/* Brand */}
       <div className="sidebar-header">
         <div className="sidebar-brand">
-          <div className="sidebar-brand-icon">OV</div>
-          <span className="sidebar-brand-name">OwnerView</span>
+          <Logo className="sidebar-brand-name" />
         </div>
       </div>
 

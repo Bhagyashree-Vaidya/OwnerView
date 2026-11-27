@@ -6,6 +6,11 @@ import Customers from './pages/Customers';
 import Reviews from './pages/Reviews';
 import WorkingFiles from './pages/WorkingFiles';
 import Settings from './pages/Settings';
+import OrderStatus from './pages/OrderStatus';
+import RunSheet from './pages/RunSheet';
+import Bench from './pages/Bench';
+import Welcome from './pages/Welcome';
+import NotFound from './pages/NotFound';
 
 function App() {
   return (
@@ -16,6 +21,11 @@ function App() {
       <Route path="/reviews" element={<Reviews />} />
       <Route path="/working-files" element={<WorkingFiles />} />
       <Route path="/settings" element={<Settings />} />
+      <Route path="/status/:orderId" element={<OrderStatus />} />
+      <Route path="/run-sheet" element={<RunSheet />} />
+      <Route path="/bench/:orderId" element={<Bench />} />
+      <Route path="/welcome" element={<Welcome />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
