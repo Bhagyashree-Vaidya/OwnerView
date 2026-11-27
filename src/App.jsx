@@ -6,6 +6,7 @@ import Customers from './pages/Customers';
 import Reviews from './pages/Reviews';
 import WorkingFiles from './pages/WorkingFiles';
 import Settings from './pages/Settings';
+import OrderStatus from './pages/OrderStatus';
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
       <Route path="/reviews" element={<Reviews />} />
       <Route path="/working-files" element={<WorkingFiles />} />
       <Route path="/settings" element={<Settings />} />
+      <Route path="/status/:orderId" element={<OrderStatus />} />
     </Routes>
   );
 }
