@@ -48,15 +48,18 @@ const Head = ({ title, children }) => (
   </div>
 );
 
-const Welcome = () => (
+const Welcome = () => {
+  // Visitors see this page first. If they are already signed in, the button takes them to their dashboard.
+  const signedIn = !!localStorage.getItem('token');
+  return (
   <div className="wl">
     <header className="wl-header">
       <div className="wl-bar">
-        <a href="#/welcome" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); }} aria-label="OwnerView home"><Logo className="sidebar-brand-name" /></a>
+        <a href="#/" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); }} aria-label="OwnerView home"><Logo className="sidebar-brand-name" /></a>
         <nav className="wl-nav" aria-label="Page sections">
-          {sections.map(([id, label]) => <a key={id} href="#/welcome" onClick={goTo(id)}>{label}</a>)}
+          {sections.map(([id, label]) => <a key={id} href="#/" onClick={goTo(id)}>{label}</a>)}
         </nav>
-        <a className="btn btn-primary btn-sm" href="#/">Sign in</a>
+        <a className="btn btn-primary btn-sm" href={signedIn ? '#/orders' : '#/login'}>{signedIn ? 'Go to dashboard' : 'Sign in'}</a>
       </div>
     </header>
 
@@ -178,7 +181,7 @@ const Welcome = () => (
         </div>
         <nav className="wl-footer-col" aria-label="Product">
           <strong>Product</strong>
-          {sections.map(([id, label]) => <a key={id} href="#/welcome" onClick={goTo(id)}>{label}</a>)}
+          {sections.map(([id, label]) => <a key={id} href="#/" onClick={goTo(id)}>{label}</a>)}
         </nav>
         <nav className="wl-footer-col" aria-label="Try it">
           <strong>Try it</strong>
@@ -188,7 +191,7 @@ const Welcome = () => (
         </nav>
         <nav className="wl-footer-col" aria-label="Account">
           <strong>Account</strong>
-          <a href="#/">Sign in</a>
+          <a href={signedIn ? '#/orders' : '#/login'}>{signedIn ? 'Go to dashboard' : 'Sign in'}</a>
         </nav>
       </div>
       <div className="wl-footer-bar">
@@ -197,6 +200,7 @@ const Welcome = () => (
       </div>
     </footer>
   </div>
-);
+  );
+};
 
 export default Welcome;
