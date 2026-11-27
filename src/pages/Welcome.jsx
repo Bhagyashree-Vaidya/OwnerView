@@ -64,6 +64,29 @@ const Welcome = () => (
         </div>
       </section>
 
+      <section style={{ marginBottom: '3rem' }}>
+        <h2 style={{ fontSize: '1.3rem', marginBottom: '0.35rem' }}>Pricing</h2>
+        <p style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>
+          Plans are by open orders. Every feature is on every plan. Right now the first 10 businesses get everything free, because we value your business.
+        </p>
+        <div className="stats-grid">
+          {[['Starter', '$0', null, 'Up to 25 open orders'], ['Pro', '$19', '/mo', 'Up to 150 open orders'], ['Max', '$39', '/mo', 'Unlimited open orders']].map(([name, price, per, limit]) => (
+            <div key={name} className="card card-padded">
+              <h3 style={{ fontSize: '1rem' }}>{name}</h3>
+              <div style={{ margin: '0.5rem 0' }}>
+                <span style={{ fontSize: '1.6rem', fontWeight: 800, textDecoration: per ? 'line-through' : 'none', color: per ? 'var(--text-muted)' : 'var(--text-primary)' }}>{price}</span>
+                {per && <span style={{ color: 'var(--text-muted)', textDecoration: 'line-through' }}>{per}</span>}
+                {per && <span className="badge badge-green" style={{ marginLeft: '0.6rem' }}>Free for the first 10</span>}
+              </div>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>{limit}. Never per seat.</p>
+            </div>
+          ))}
+        </div>
+        <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.75rem' }}>
+          The free seats are not forever. Before any price applies to you, you'll hear it from us first, and you can walk away.
+        </p>
+      </section>
+
       <section className="card card-padded" style={{ textAlign: 'center' }}>
         <h2 style={{ fontSize: '1.2rem' }}>Would it be crazy to see your own orders in the queue before you decide?</h2>
         <a className="btn btn-primary" style={{ marginTop: '1rem' }} href="#/orders">Open the demo</a>
