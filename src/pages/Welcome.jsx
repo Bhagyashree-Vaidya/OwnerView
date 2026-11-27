@@ -159,8 +159,14 @@ const Welcome = () => (
 
       <section className="card wl-cta">
         <img className="wl-img wl-cta-img" src={img('customer')} width="1100" height="716" loading="lazy" decoding="async" alt="A customer on a sofa checking their order progress on a phone, with a parcel beside them" />
-        <h2 style={{ fontSize: '1.2rem', maxWidth: 560 }}>Would it be crazy to see your own orders in the queue before you decide?</h2>
-        <a className="btn btn-primary" href="#/orders">Open the demo</a>
+        <div className="wl-cta-body">
+          <h2 style={{ fontSize: '1.5rem', lineHeight: 1.25 }}>The next rush is coming. Don't spend it in your inbox.</h2>
+          <p className="wl-measure">
+            Every order you make this month is another "where is it?" email, and another chance to engrave the wrong name. The first 10 businesses use OwnerView free, so there is nothing to lose by trying it now.
+          </p>
+          <a className="btn btn-primary" href="#/orders">Try the demo and see your queue</a>
+          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Free for the first 10. No card. Leave any time.</p>
+        </div>
       </section>
     </main>
 

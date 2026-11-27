@@ -52,8 +52,8 @@
 .wl-faq { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr); gap: 48px; align-items: start; }
 .wl-faq-list { display: grid; gap: 12px; }
 
-.wl-cta { display: grid; justify-items: center; gap: 24px; text-align: center; padding: 48px 24px; }
-.wl-cta-img { width: min(100%, 420px); }
+.wl-cta { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: 48px; align-items: center; padding: 32px 48px; }
+.wl-cta-body { display: grid; gap: 16px; justify-items: start; }
 
 @media (max-width: 900px) {
   .wl-main { padding: 32px 16px 64px; gap: 48px; }
@@ -63,8 +63,15 @@
   .wl-footer-brand { grid-column: 1 / -1; }
   .wl-footer-bar { padding: 16px 16px 24px; }
   .wl-split, .wl-views, .wl-faq, .wl-bench { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .wl-cta { padding: 32px 16px; }
+  .wl-cta { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 24px 16px; }
+  .wl-cta-img { max-width: 260px; }
   /* Small screens: show only the active preview so there is no empty space under shorter ones */
   .wl-stack > * { grid-area: auto; }
   .wl-stack > .is-off { display: none; }
 }
+
+/* Clickable status cards in the playable queue demo */
+.wl-pick { all: unset; display: block; cursor: pointer; border-radius: var(--radius-md); box-sizing: border-box; }
+.wl-pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.wl-pick.is-picked .stat-card { outline: 2px solid var(--primary); outline-offset: -2px; }
+.wl-pick:hover .stat-card { border-color: var(--primary); }

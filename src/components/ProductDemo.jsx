@@ -1,50 +1,117 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import StatCard from './StatCard';
+import OrderDetailModal from './OrderDetailModal';
+import CustomerOrderView from './CustomerOrderView';
 import './StatCard.css';
 
-// Live previews of the real screens, built from the app's own components and
-// styles. All data here is sample data.
+// Playable previews of the real screens, built from the app's own components and styles.
+// The three tabs share one set of sample orders, so what you do in one shows up in the others.
 
 const icon = (children) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">{children}</svg>;
 const sampleUrl = (id) => `${window.location.origin}${window.location.pathname}#/bench/${id}`;
+const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+const today = () => day(0);
+const isLate = (o) => o.due < today() && !['Completed', 'Cancelled'].includes(o.status);
 
-export const QueuePreview = () => (
-  <div>
-    <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
-      <StatCard icon={icon(<><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></>)} label="Pending" value={4} color="yellow" />
-      <StatCard icon={icon(<><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></>)} label="Awaiting" value={3} color="purple" />
-      <StatCard icon={icon(<polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />)} label="In Progress" value={4} color="blue" />
-      <StatCard icon={icon(<><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></>)} label="Overdue" value={1} color="red" />
-    </div>
-    <div className="table-container">
-      <div style={{ padding: '0.75rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border)' }}>
-        <strong style={{ fontSize: '0.85rem' }}>2 selected</strong>
-        <span className="btn btn-outline btn-sm">Print run sheet (2 selected)</span>
+const seed = () => [
+  { id: 'ORD-101', client: 'Priya Nair', service: 'Engraved Oak Cutting Board', personalisation: { text: 'The Nakamura Family Est. 2019', font: 'Serif' }, status: 'Awaiting Approval', proof: 'Sent', date: day(-3), due: day(8), changeRequest: '' },
+  { id: 'ORD-102', client: 'Marcus Lee', service: 'Embroidered Canvas Tote', personalisation: { text: 'M.L.', font: 'Block', colour: 'Navy' }, status: 'In Progress', proof: 'Approved', date: day(-5), due: day(4), changeRequest: '' },
+  { id: 'ORD-103', client: 'Sofia Rossi', service: 'Whisky Glass Set', personalisation: { text: 'Cheers to 40', font: 'Script' }, status: 'Pending', proof: 'Not sent', date: day(-1), due: day(12), changeRequest: '' },
+  { id: 'ORD-106', client: 'Ravi Patel', service: 'Custom Neon Sign', personalisation: { text: 'Ravi Garage', font: 'Neon', colour: 'Red' }, status: 'In Progress', proof: 'Approved', date: day(-12), due: day(-2), changeRequest: '' },
+  { id: 'ORD-107', client: 'Chloe Martin', service: 'Printed Photo Mug', personalisation: { text: 'Best Mum Ever', font: 'Rounded' }, status: 'Awaiting Approval', proof: 'Sent', date: day(-2), due: day(6), changeRequest: '' },
+  { id: 'ORD-111', client: 'Mei Tanaka', service: 'Monogram Tote', personalisation: { text: 'M.T.', font: 'Block', colour: 'Gold' }, status: 'In Progress', proof: 'Approved', date: day(-6), due: day(3), changeRequest: '' },
+];
+
+const badgeOf = { 'Pending': 'badge badge-yellow', 'Awaiting Approval': 'badge badge-purple', 'In Progress': 'badge badge-blue', 'Completed': 'badge badge-green', 'Cancelled': 'badge badge-red' };
+
+// Smoothly slides rows to their new place when the order changes.
+const useFlip = (orderKey) => {
+  const nodes = useRef(new Map());
+  const last = useRef(new Map());
+  useLayoutEffect(() => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const now = new Map();
+    nodes.current.forEach((el, id) => now.set(id, el.getBoundingClientRect().top));
+    if (!calm) {
+      now.forEach((top, id) => {
+        const before = last.current.get(id);
+        const el = nodes.current.get(id);
+        if (before != null && el && Math.abs(before - top) > 1) {
+          el.animate([{ transform: `translateY(${before - top}px)` }, { transform: 'none' }], { duration: 380, easing: 'ease' });
+        }
+      });
+    }
+    last.current = now;
+  }, [orderKey]);
+  return (id) => (el) => { if (el) nodes.current.set(id, el); else nodes.current.delete(id); };
+};
+
+const cards = [
+  ['Pending', 'Pending', 'yellow', <><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></>],
+  ['Awaiting Approval', 'Awaiting', 'purple', <><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></>],
+  ['In Progress', 'In Progress', 'blue', <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />],
+  ['Overdue', 'Overdue', 'red', <><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></>],
+];
+
+const matches = (o, focus) => (focus === 'Overdue' ? isLate(o) : o.status === focus);
+
+export const QueuePreview = ({ orders, focus, setFocus, onOpen, picked, setPicked, onReset }) => {
+  const ranked = focus ? [...orders].sort((a, b) => Number(!matches(a, focus)) - Number(!matches(b, focus))) : orders;
+  const flip = useFlip(ranked.map(o => o.id).join('|'));
+  const count = (k) => orders.filter(o => matches(o, k)).length;
+
+  return (
+    <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}>
+      <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 12, marginBottom: 0 }}>
+        {cards.map(([key, label, color, shape]) => (
+          <button key={key} type="button" className={`wl-pick${focus === key ? ' is-picked' : ''}`} aria-pressed={focus === key} onClick={() => setFocus(focus === key ? null : key)}>
+            <StatCard icon={icon(shape)} label={label} value={count(key)} color={color} />
+          </button>
+        ))}
       </div>
-      <div style={{ overflowX: 'auto' }}>
-        <table className="data-table">
-          <thead><tr><th /><th>Item</th><th>Personalisation</th><th>Status</th><th>Due</th></tr></thead>
-          <tbody>
-            {[
-              [true, 'Embroidered Canvas Tote', 'M.L.', 'Block · Navy', 'In Progress', 'badge badge-blue', '4 Dec', false],
-              [true, 'Engraved Oak Cutting Board', 'The Nakamura Family', 'Serif', 'Awaiting Approval', 'badge badge-purple', '8 Dec', false],
-              [false, 'Custom Neon Sign', 'Ravi Garage', 'Neon · Red', 'In Progress', 'badge badge-blue', '25 Nov', true],
-            ].map(([on, item, text, meta, st, cls, due, late]) => (
-              <tr key={item}>
-                <td><input type="checkbox" checked={on} readOnly style={{ accentColor: 'var(--primary)' }} aria-label={`Select ${item}`} /></td>
-                <td style={{ color: 'var(--text-secondary)' }}>{item}</td>
-                <td><div style={{ fontWeight: 600 }}>{text}</div><div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{meta}</div></td>
-                <td><span className={cls}>{st}</span></td>
-                <td style={{ color: 'var(--text-secondary)' }}>{due}{late && <div><span className="badge badge-red">Overdue</span></div>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <p aria-live="polite" style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+          {focus ? `${focus} orders are at the top. Click the card again to clear.` : 'Click a card to bring those orders to the top. Click an order to open it.'}
+        </p>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onReset}>Reset demo</button>
+      </div>
+      <div className="table-container">
+        <div style={{ padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border)' }}>
+          <strong style={{ fontSize: '0.85rem' }}>{picked.length} selected</strong>
+          <span className="btn btn-outline btn-sm">{picked.length ? `Print run sheet (${picked.length} selected)` : 'Print run sheet'}</span>
+        </div>
+        <div style={{ overflowX: 'auto' }}>
+          <table className="data-table">
+            <thead><tr><th /><th>Item</th><th>Personalisation</th><th>Status</th><th>Due</th></tr></thead>
+            <tbody>
+              {ranked.map((o) => {
+                const hot = focus && matches(o, focus);
+                const p = o.personalisation;
+                return (
+                  <tr key={o.id} ref={flip(o.id)} tabIndex={0} style={{ cursor: 'pointer', background: hot ? 'var(--primary-lighter)' : undefined }}
+                    onClick={() => onOpen(o.id)} onKeyDown={(e) => { if (e.key === 'Enter') onOpen(o.id); }} aria-label={`Open ${o.service}`}>
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <input type="checkbox" aria-label={`Select ${o.id}`} style={{ accentColor: 'var(--primary)' }}
+                        checked={picked.includes(o.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, o.id] : picked.filter(x => x !== o.id))} />
+                    </td>
+                    <td style={{ color: 'var(--text-secondary)' }}>{o.service}</td>
+                    <td><div style={{ fontWeight: 600 }}>{p.text}</div><div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{[p.font, p.colour].filter(Boolean).join(' · ')}</div></td>
+                    <td>
+                      <span className={badgeOf[o.status]}>{o.status}</span>
+                      {o.proof === 'Changes requested' && <div style={{ marginTop: 4 }}><span className="badge badge-yellow">Changes requested</span></div>}
+                    </td>
+                    <td style={{ color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{o.due}{isLate(o) && <div><span className="badge badge-red">Overdue</span></div>}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 const Pieces = [
   ['The Nakamura Family Est. 2019', 'ORD-101 · Priya Nair', 'Font: Serif · Proof: Approved', 'sample-1'],
@@ -58,7 +125,7 @@ const SheetRow = ({ text, who, meta, code }) => {
   const [qr, setQr] = useState('');
   useEffect(() => { QRCode.toDataURL(sampleUrl(code), { margin: 1, width: 120 }).then(setQr); }, [code]);
   return (
-    <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', padding: '0.8rem 0', borderBottom: '1px dashed var(--border)' }}>
+    <div style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '12px 0', borderBottom: '1px dashed var(--border)' }}>
       <div style={{ width: 64, height: 64, flex: 'none' }}>{qr && <img src={qr} alt="Sample QR code" width={64} height={64} style={{ display: 'block' }} />}</div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: '1.2rem', fontWeight: 700, lineHeight: 1.2 }}>{text}</div>
@@ -72,7 +139,7 @@ const SheetRow = ({ text, who, meta, code }) => {
 export const RunSheetPreview = () => (
   <div className="card card-padded">
     <strong>Run sheet</strong>
-    <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', margin: '0.2rem 0 0.4rem' }}>5 pieces · Script ×3, Serif ×2 · Sign off ________</p>
+    <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', margin: '4px 0 8px' }}>5 pieces · Script ×3, Serif ×2 · Sign off ________</p>
     {Pieces.map(([t, w, m, c]) => <SheetRow key={c} text={t} who={w} meta={m} code={c} />)}
   </div>
 );
@@ -80,72 +147,77 @@ export const RunSheetPreview = () => (
 export const ScanPreview = () => (
   <div className="card card-padded" style={{ maxWidth: 300, width: '100%', margin: '0 auto', textAlign: 'center', alignContent: 'center' }}>
     <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>ORD-102 · Marcus Lee</p>
-    <div style={{ fontSize: '1.5rem', fontWeight: 700, margin: '0.4rem 0' }}>M.L.</div>
+    <div style={{ fontSize: '1.5rem', fontWeight: 700, margin: '8px 0' }}>M.L.</div>
     <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>Embroidered Canvas Tote · Block · Navy</p>
-    <div style={{ margin: '0.8rem 0' }}><span className="badge badge-blue">In Progress</span></div>
+    <div style={{ margin: '16px 0' }}><span className="badge badge-blue">In Progress</span></div>
     <span className="btn btn-primary" style={{ width: '100%' }}>Mark done</span>
-    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.6rem' }}>A scan moves the order on. Undo for one minute.</p>
+    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 12 }}>A scan moves the order on. Undo for one minute.</p>
   </div>
 );
 
-export const CustomerPreview = () => {
-  const steps = ['Order received', 'Preparing your design', 'Waiting for your approval', 'Being made', 'Finished'];
-  return (
-    <div style={{ maxWidth: 440, margin: '0 auto' }}>
-      <div className="card card-padded" style={{ marginBottom: '0.75rem' }}>
-        <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Order ORD-101</p>
-        <strong style={{ fontSize: '1.05rem' }}>Your order is being prepared</strong>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>Expected by 8 Dec. An estimate, not a promise.</p>
-      </div>
-      <div className="card card-padded">
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-          <div><strong>Engraved Oak Cutting Board</strong><div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>The Nakamura Family Est. 2019 · Serif</div></div>
-          <span className="badge badge-purple" style={{ alignSelf: 'flex-start' }}>Waiting for your approval</span>
-        </div>
-        <ol style={{ listStyle: 'none', padding: 0, margin: '1rem 0', display: 'grid', gap: '0.55rem' }}>
-          {steps.map((s, i) => (
-            <li key={s} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.85rem', color: i <= 2 ? 'var(--text-primary)' : 'var(--text-muted)', fontWeight: i === 2 ? 700 : 500 }}>
-              <span style={{ width: 16, height: 16, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: '0.6rem', background: i < 2 ? 'var(--green)' : i === 2 ? 'var(--primary)' : 'var(--gray-100)', color: '#fff' }}>{i < 2 ? '✓' : ''}</span>{s}
-            </li>
-          ))}
-        </ol>
-        <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: '0.6rem' }}>Check the spelling before we make it. Nothing is made until you approve.</p>
-        <div style={{ display: 'flex', gap: '0.5rem' }}><span className="btn btn-primary btn-sm">Approve</span><span className="btn btn-outline btn-sm">Request changes</span></div>
-      </div>
-    </div>
-  );
-};
-
-const views = [
-  ['owner', 'You: the queue', 'What to make, and what is stuck', ['Every open order with what the customer typed and when it is due.', 'Counts for pending, awaiting approval, in progress and overdue.', 'Tick the orders you want, then print one run sheet.'], <QueuePreview key="q" />],
-  ['bench', 'At the bench: run sheet and scan', 'Paper to work from, a code to move it', ['One row per piece with the words to make set large and a QR code.', 'Scan a code and the phone offers the next step. No login screen to find.', 'A proof that is not approved is marked "Do not start" on the sheet.'], <div key="b" className="wl-bench"><RunSheetPreview /><ScanPreview /></div>],
-  ['customer', 'Your customer: their order page', 'Where their thing is, without emailing you', ['Each step of the order in plain words, with the expected date.', 'The personalisation exactly as they typed it.', 'They approve the proof or ask for changes right there, no account needed.'], <CustomerPreview key="c" />],
+const tabs = [
+  ['owner', 'You: the queue', 'What to make, and what is stuck', ['Every open order with what the customer typed and when it is due.', 'Click a status card and those orders jump to the top.', 'Click an order to open it, approve a proof or move it on.']],
+  ['bench', 'At the bench: run sheet and scan', 'Paper to work from, a code to move it', ['One row per piece with the words to make set large and a QR code.', 'Scan a code and the phone offers the next step. No login screen to find.', 'A proof that is not approved is marked "Do not start" on the sheet.']],
+  ['customer', 'Your customer: their order page', 'Where their thing is, without emailing you', ['Approve the proof and watch the order start. Request changes and it halts.', 'Then switch to "You: the queue" to see what the shop sees.', 'No account needed. They open the link you send.']],
 ];
 
 export const ThreeViews = () => {
   const [tab, setTab] = useState('owner');
-  const v = views.find(x => x[0] === tab);
+  const [orders, setOrders] = useState(seed);
+  const [focus, setFocus] = useState(null);
+  const [picked, setPicked] = useState([]);
+  const [openId, setOpenId] = useState(null);
+
+  const patch = (id, changes) => setOrders(list => list.map(o => (o.id === id ? { ...o, ...changes } : o)));
+  const approve = (id) => patch(id, { status: 'In Progress', proof: 'Approved', changeRequest: '' });
+  const reset = () => { setOrders(seed()); setFocus(null); setPicked([]); setOpenId(null); };
+  const open = orders.find(o => o.id === openId);
+  const customerOrder = orders.find(o => o.id === 'ORD-101');
+  const t = tabs.find(x => x[0] === tab);
+
+  const close = () => setOpenId(null);
   return (
     <div style={{ display: 'grid', gap: 24 }}>
       <div role="tablist" className="wl-tabs">
-        {views.map(([id, label]) => (
+        {tabs.map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={`btn ${tab === id ? 'btn-primary' : 'btn-outline'}`} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
       <div className="wl-views">
-        <div style={{ display: 'grid', gap: 16 }}>
-          <h3 style={{ fontSize: '1.1rem' }}>{v[2]}</h3>
+        <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}>
+          <h3 style={{ fontSize: '1.1rem' }}>{t[2]}</h3>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 12 }}>
-            {v[3].map(t => <li key={t} style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{t}</li>)}
+            {t[3].map(x => <li key={x} style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{x}</li>)}
           </ul>
         </div>
         <div className="wl-stack">
-          {views.map(([id, , , , preview]) => (
-            <div key={id} className={id === tab ? '' : 'is-off'} aria-hidden={id !== tab} inert={id !== tab}>{preview}</div>
-          ))}
+          <div className={tab === 'owner' ? '' : 'is-off'} aria-hidden={tab !== 'owner'} inert={tab !== 'owner'}>
+            <QueuePreview orders={orders} focus={focus} setFocus={setFocus} onOpen={setOpenId} picked={picked} setPicked={setPicked} onReset={reset} />
+          </div>
+          <div className={tab === 'bench' ? '' : 'is-off'} aria-hidden={tab !== 'bench'} inert={tab !== 'bench'}>
+            <div className="wl-bench"><RunSheetPreview /><ScanPreview /></div>
+          </div>
+          <div className={tab === 'customer' ? '' : 'is-off'} aria-hidden={tab !== 'customer'} inert={tab !== 'customer'}>
+            <div style={{ maxWidth: 480, width: '100%', margin: '0 auto' }}>
+              <CustomerOrderView
+                as="h3"
+                order={customerOrder}
+                onApprove={async () => approve('ORD-101')}
+                onRequestChanges={async (note) => patch('ORD-101', { status: 'Pending', proof: 'Changes requested', changeRequest: note })}
+              />
+            </div>
+          </div>
         </div>
       </div>
-      <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>These are the real screens with sample data.</p>
+      <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>These are the real screens with sample data. Nothing here is saved or sent.</p>
+      <OrderDetailModal
+        order={open}
+        hideShare
+        onClose={close}
+        onApproveProof={(o) => { approve(o.id); close(); }}
+        onStatusChange={(o, status) => { patch(o.id, { status }); close(); }}
+        onResendProof={(o) => { patch(o.id, { status: 'Awaiting Approval', proof: 'Sent', changeRequest: '' }); close(); }}
+      />
     </div>
   );
 };
@@ -160,7 +232,7 @@ export const HowItWorks = () => (
     ].map(([t, d], i) => (
       <div key={t} className="card card-padded">
         <span className="badge badge-purple">Step {i + 1}</span>
-        <h3 style={{ fontSize: '1rem', margin: '0.7rem 0 0.3rem' }}>{t}</h3>
+        <h3 style={{ fontSize: '1rem', margin: '12px 0 4px' }}>{t}</h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>{d}</p>
       </div>
     ))}
@@ -178,7 +250,7 @@ export const Faq = () => (
     ].map(([q, a]) => (
       <details key={q} className="card" style={{ padding: '16px 24px' }}>
         <summary style={{ fontWeight: 600, cursor: 'pointer' }}>{q}</summary>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '0.6rem' }}>{a}</p>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: 12 }}>{a}</p>
       </details>
     ))}
   </div>

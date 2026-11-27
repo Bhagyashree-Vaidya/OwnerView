@@ -291,6 +291,7 @@ const Orders = () => {
         order={selected}
         onClose={() => setSelected(null)}
         onApproveProof={(o) => updateOrder(o, { status: 'In Progress', proof: 'Approved' }, `Proof approved for ${o.id}. Moved to In Progress.`)}
+        onResendProof={(o) => updateOrder(o, { status: 'Awaiting Approval', proof: 'Sent', changeRequest: '' }, `Updated proof sent for ${o.id}. Waiting for the customer.`)}
         onCopyLink={(o) => {
           const url = `${window.location.origin}${window.location.pathname}#/status/${o.id}${o.token ? `?t=${o.token}` : ''}`;
           navigator.clipboard?.writeText(url);

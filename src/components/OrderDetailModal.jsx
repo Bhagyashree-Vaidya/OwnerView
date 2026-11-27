@@ -3,7 +3,7 @@ import './UploadModal.css';
 
 const row = { display: 'flex', justifyContent: 'space-between', gap: '1rem', padding: '0.6rem 0', borderBottom: '1px solid var(--border)', fontSize: '0.85rem' };
 
-const OrderDetailModal = ({ order, onClose, onApproveProof, onStatusChange, onCopyLink }) => {
+const OrderDetailModal = ({ order, onClose, onApproveProof, onStatusChange, onCopyLink, onResendProof, hideShare = false }) => {
   if (!order) return null;
   const p = order.personalisation || {};
   const fields = [
@@ -40,17 +40,20 @@ const OrderDetailModal = ({ order, onClose, onApproveProof, onStatusChange, onCo
             </div>
           ))}
           <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1.25rem', flexWrap: 'wrap' }}>
+            {order.proof === 'Changes requested' && onResendProof && (
+              <button className="btn btn-primary btn-sm" onClick={() => onResendProof(order)}>Send updated proof</button>
+            )}
             {order.status === 'Awaiting Approval' && (
               <button className="btn btn-primary btn-sm" onClick={() => onApproveProof(order)}>Mark proof approved</button>
             )}
-            {order.status === 'Pending' && (
+            {order.status === 'Pending' && order.proof !== 'Changes requested' && (
               <button className="btn btn-primary btn-sm" onClick={() => onStatusChange(order, 'In Progress')}>Move to In Progress</button>
             )}
             {order.status === 'In Progress' && (
               <button className="btn btn-primary btn-sm" onClick={() => onStatusChange(order, 'Completed')}>Mark completed</button>
             )}
-            <a className="btn btn-outline btn-sm" href={`#/run-sheet?ids=${order.id}`}>Print run sheet</a>
-            <button className="btn btn-outline btn-sm" onClick={() => onCopyLink(order)}>Copy customer link</button>
+            {!hideShare && <a className="btn btn-outline btn-sm" href={`#/run-sheet?ids=${order.id}`}>Print run sheet</a>}
+            {!hideShare && <button className="btn btn-outline btn-sm" onClick={() => onCopyLink(order)}>Copy customer link</button>}
             <button className="btn btn-outline btn-sm" onClick={onClose}>Close</button>
           </div>
         </div>
