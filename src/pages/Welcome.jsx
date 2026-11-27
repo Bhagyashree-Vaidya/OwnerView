@@ -41,10 +41,31 @@ const Welcome = () => (
       <section style={{ marginBottom: '3rem' }}>
         <h2 style={{ fontSize: '1.3rem', marginBottom: '0.35rem' }}>The staff you don't have to hire</h2>
         <p style={{ color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>Each part of the app does a job someone used to do.</p>
-        <div style={{ maxWidth: 520, marginBottom: '1.25rem' }}>
+        <div style={{ display: 'flex', gap: '2rem', alignItems: 'center', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
+        <div style={{ flex: '1 1 340px', maxWidth: 520 }}>
           <div className="card" style={{ overflow: 'hidden', background: '#fff' }}>
             <img src={`${import.meta.env.BASE_URL}illustrations/bench.jpg`} alt="A workshop owner scanning the QR code on a printed run sheet at the bench" style={{ display: 'block', width: '100%', height: 'auto' }} />
           </div>
+        </div>
+        <div style={{ flex: '1 1 300px' }}>
+          <h3 style={{ fontSize: '1.1rem', marginBottom: '0.5rem' }}>You make the thing. OwnerView handles everything around it.</h3>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '1rem' }}>
+            A small shop usually needs an order clerk, a customer service person, a proofreader and someone to run the bench. Here is what each one stops being your job.
+          </p>
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '0.8rem' }}>
+            {[
+              ['No more "what do I make today?"', 'The queue lists every open order with what the customer typed and when it is due.'],
+              ['No more typing the same reply', 'Customers open their own page and see where their order is.'],
+              ['No more engraving the wrong name', 'Nothing is made until the customer approves the spelling.'],
+              ['No more guessing at the bench', 'Scan the code on the run sheet and the order moves on. Undo it within a minute.'],
+            ].map(([t, d]) => (
+              <li key={t} style={{ display: 'flex', gap: '0.7rem' }}>
+                <span style={{ width: 20, height: 20, flex: 'none', borderRadius: '50%', background: 'var(--green-bg)', color: 'var(--green)', display: 'grid', placeItems: 'center', fontSize: '0.7rem', fontWeight: 700, marginTop: 2 }}>✓</span>
+                <span><strong style={{ fontSize: '0.92rem' }}>{t}</strong><span style={{ display: 'block', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{d}</span></span>
+              </li>
+            ))}
+          </ul>
+        </div>
         </div>
         <div className="stats-grid">
           {jobs.map(([who, what, text]) => (
